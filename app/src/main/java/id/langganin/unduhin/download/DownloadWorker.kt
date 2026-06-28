@@ -49,7 +49,7 @@ class DownloadWorker @AssistedInject constructor(
         }
 
         return try {
-            setForeground(notifier.buildForegroundInfo(item.title, null, "Mengambil informasi…"))
+            safeSetForeground(notifier.buildForegroundInfo(item.title, null, "Mengambil informasi…"))
             repo.updateProgress(id, DownloadStatus.EXTRACTING, -1f, null, null)
 
             val request = DownloadRequest(
@@ -72,7 +72,7 @@ class DownloadWorker @AssistedInject constructor(
                         lastPct = pct
                         val speed = SPEED_REGEX.find(tick.line)?.groupValues?.get(1)
                         repo.updateProgress(id, DownloadStatus.DOWNLOADING, tick.fraction, tick.eta, speed)
-                        setForeground(
+                        safeSetForeground(
                             notifier.buildForegroundInfo(
                                 title = item.title,
                                 progress = if (tick.fraction < 0) null else pct,
@@ -95,7 +95,7 @@ class DownloadWorker @AssistedInject constructor(
             }
 
             repo.updateProgress(id, DownloadStatus.PROCESSING, 1f, null, null)
-            setForeground(notifier.buildForegroundInfo(item.title, 100, "Menyimpan…"))
+            safeSetForeground(notifier.buildForegroundInfo(item.title, 100, "Menyimpan…"))
 
             val saveToGallery = settings.settings.first().saveToGallery
             val saved = persist(result.outputFiles, result.type, saveToGallery)
@@ -148,6 +148,16 @@ class DownloadWorker @AssistedInject constructor(
         val name = if (saved.size == 1) saved.first().displayName
         else "${saved.first().displayName} (+${saved.size - 1} lainnya)"
         return MediaStoreSaver.SavedFile(saved.first().uri, name, totalSize)
+    }
+
+    /**
+     * Promote to a foreground service, but never let a denial kill the download.
+     * On Android 12+ `startForegroundService()` can be refused when the OS considers
+     * the app to be in the background (ForegroundServiceStartNotAllowedException);
+     * in that case we simply keep downloading without the ongoing notification.
+     */
+    private suspend fun safeSetForeground(info: ForegroundInfo) {
+        runCatching { setForeground(info) }
     }
 
     private data class ProgressTick(val fraction: Float, val eta: Long, val line: String)

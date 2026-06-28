@@ -5,6 +5,7 @@ import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -81,6 +82,10 @@ class DownloadCoordinator @Inject constructor(
                 ),
             )
             .setConstraints(constraints)
+            // Expedited work is granted the short-lived exemption needed to start a
+            // foreground service on Android 12+, even moments after the user leaves the
+            // app. Falls back to a normal job if the expedited quota is exhausted.
+            .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .addTag(TAG)
             .build()
 
