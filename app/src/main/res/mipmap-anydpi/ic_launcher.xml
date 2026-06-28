@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fallback launcher icon for API 24-25 (pre adaptive-icon): a single self-contained
+     vector with the brand background and white download glyph. API 26+ uses the
+     adaptive-icon in mipmap-anydpi-v26 instead. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:fillColor="#5B5BD6"
+        android:pathData="M24,12 L84,12 A12,12 0 0 1 96,24 L96,84 A12,12 0 0 1 84,96 L24,96 A12,12 0 0 1 12,84 L12,24 A12,12 0 0 1 24,12 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,32 L58,32 L58,58 L50,58 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,54 L70,54 L54,72 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,78 L72,78 L72,84 L36,84 Z" />
+</vector>
